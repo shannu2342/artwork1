@@ -181,6 +181,44 @@ a {
   color: #6f675d;
 }
 
+.mobile-cta {
+  display: none;
+}
+
+.nav-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #cfcfcf;
+  background: #fff;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.nav-toggle span {
+  width: 18px;
+  height: 2px;
+  background: #1f1f1f;
+  border-radius: 999px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-toggle.is-open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle.is-open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
 .hero-section {
   padding: 4.8rem 0 3.8rem;
 }
@@ -771,13 +809,55 @@ a {
 
 @media (max-width: 760px) {
   .nav-inner {
-    grid-template-columns: 1fr;
-    justify-items: start;
+    grid-template-columns: 1fr auto;
+    justify-items: unset;
+    align-items: center;
     padding: 0.7rem 0;
+    gap: 0.8rem;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav-cta {
+    display: none;
   }
 
   .top-nav nav {
-    justify-content: flex-start;
+    display: none;
+    grid-column: 1 / -1;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    background: #fff;
+    border: 1px solid #dadada;
+    border-radius: 12px;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+    padding: 0.55rem;
+  }
+
+  .top-nav nav.open {
+    display: flex;
+    animation: menuReveal 0.22s ease-out;
+  }
+
+  .top-nav nav a {
+    width: 100%;
+    padding: 0.5rem 0.35rem;
+  }
+
+  .top-nav nav .mobile-cta {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 0.25rem;
+    border-radius: 999px;
+    background: var(--brand-yellow);
+    color: var(--brand-black);
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
   }
 
   .hero-meta,
@@ -812,6 +892,18 @@ a {
   .admin-list-item {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@keyframes menuReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

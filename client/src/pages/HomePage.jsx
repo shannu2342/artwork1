@@ -47,6 +47,7 @@ function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isFallbackMode, setIsFallbackMode] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [siteData, setSiteData] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
@@ -83,6 +84,8 @@ function HomePage() {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
+
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   const handleRegister = async (event) => {
     event.preventDefault();
@@ -131,20 +134,52 @@ function HomePage() {
     <>
       <header className="top-nav">
         <div className="container nav-inner">
-          <a href="#home" className="brand">
+          <a href="#home" className="brand" onClick={closeMobileMenu}>
             <img src={resolveImage(siteData?.config?.logo)} alt="Limitless Art logo" />
             <span>{siteData?.config?.organizationName}</span>
           </a>
-          <nav>
-            <a href="#who-we-are">Who We Are</a>
-            <a href="#what-we-do">What We Do</a>
-            <a href="#about-team">About Team</a>
-            <a href="#gallery">Gallery</a>
-            <a href="#workshop">Workshop</a>
-            <a href="#registration">Registration</a>
-            <a href="#mission-vision">Mission & Vision</a>
+
+          <button
+            type="button"
+            className={`nav-toggle${isMobileMenuOpen ? ' is-open' : ''}`}
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="primary-nav"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+
+          <nav id="primary-nav" className={isMobileMenuOpen ? 'open' : ''}>
+            <a href="#who-we-are" onClick={closeMobileMenu}>
+              Who We Are
+            </a>
+            <a href="#what-we-do" onClick={closeMobileMenu}>
+              What We Do
+            </a>
+            <a href="#about-team" onClick={closeMobileMenu}>
+              About Team
+            </a>
+            <a href="#gallery" onClick={closeMobileMenu}>
+              Gallery
+            </a>
+            <a href="#workshop" onClick={closeMobileMenu}>
+              Workshop
+            </a>
+            <a href="#registration" onClick={closeMobileMenu}>
+              Registration
+            </a>
+            <a href="#mission-vision" onClick={closeMobileMenu}>
+              Mission & Vision
+            </a>
+            <a href="#registration" className="mobile-cta" onClick={closeMobileMenu}>
+              Join Now
+            </a>
           </nav>
-          <a href="#registration" className="btn-primary small">
+
+          <a href="#registration" className="btn-primary small nav-cta">
             Join Now
           </a>
         </div>
