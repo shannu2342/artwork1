@@ -204,7 +204,13 @@ function AdminPortal() {
       setAdmin(data.admin);
       setMessage('Login successful.');
     } catch (err) {
-      setError(err?.response?.data?.message || 'Invalid login credentials.');
+      if (!err?.response) {
+        setError(
+          'Admin API is unreachable. Configure VITE_API_URL for production and ensure backend CORS allows your domain.'
+        );
+      } else {
+        setError(err?.response?.data?.message || 'Invalid login credentials.');
+      }
     } finally {
       setLoading(false);
     }

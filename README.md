@@ -58,6 +58,18 @@ Use credentials from backend `.env`:
 
 Open `http://localhost:5173/admin`.
 
+## Deployment (Vercel + backend)
+
+If frontend is on Vercel and backend is separate:
+
+1. Set frontend env vars in Vercel:
+   - `VITE_API_URL=https://your-backend-domain.com/api`
+   - `VITE_FILE_BASE_URL=https://your-backend-domain.com`
+2. Set backend env vars:
+   - `FRONTEND_URLS=https://your-vercel-domain.vercel.app`
+   - Optional: `ALLOW_VERCEL_PREVIEW=true` (to allow preview URLs)
+3. Redeploy frontend and backend.
+
 ## Notes
 
 - Static brand/media images are in `client/public/assets/media`.

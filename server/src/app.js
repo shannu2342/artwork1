@@ -8,11 +8,40 @@ const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
-const allowedOrigin = process.env.FRONTEND_URL || 'http://localhost:5173';
+const allowedOrigins = (process.env.FRONTEND_URLS || process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const allowVercelPreview = process.env.ALLOW_VERCEL_PREVIEW === 'true';
+
+const isOriginAllowed = (origin) => {
+  if (!origin) return true;
+
+  if (!allowedOrigins.length) {
+    return true;
+  }
+
+  if (allowedOrigins.includes(origin)) {
+    return true;
+  }
+
+  if (allowVercelPreview && origin.endsWith('.vercel.app')) {
+    return true;
+  }
+
+  return false;
+};
 
 app.use(
   cors({
-    origin: allowedOrigin,
+    origin(origin, callback) {
+      if (isOriginAllowed(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );

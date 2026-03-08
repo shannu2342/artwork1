@@ -3,8 +3,25 @@ import { motion } from 'framer-motion';
 import { publicApi } from '../api/client';
 import SectionTitle from '../components/SectionTitle';
 import { fadeUp, stagger } from '../utils/animations';
+import fallbackSiteData from '../data/fallbackSiteData';
 
-const API_ORIGIN = import.meta.env.VITE_FILE_BASE_URL || 'http://localhost:5000';
+const getFileOrigin = () => {
+  if (import.meta.env.VITE_FILE_BASE_URL) {
+    return import.meta.env.VITE_FILE_BASE_URL;
+  }
+
+  if (typeof window !== 'undefined') {
+    const { origin, hostname } = window.location;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return 'http://localhost:5000';
+    }
+    return origin;
+  }
+
+  return '';
+};
+
+const API_ORIGIN = getFileOrigin();
 const Motion = motion;
 
 const initialForm = {
@@ -29,6 +46,7 @@ const resolveImage = (src) => {
 function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isFallbackMode, setIsFallbackMode] = useState(false);
   const [siteData, setSiteData] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
@@ -39,11 +57,11 @@ function HomePage() {
       try {
         const { data } = await publicApi.getSiteData();
         setSiteData(data);
-      } catch (err) {
-        setError(
-          err?.response?.data?.message ||
-            'Unable to load website content. Please try again later.'
-        );
+        setIsFallbackMode(false);
+      } catch {
+        setSiteData(fallbackSiteData);
+        setIsFallbackMode(true);
+        setError('');
       } finally {
         setLoading(false);
       }
@@ -81,10 +99,11 @@ function HomePage() {
       setSubmitMessage(data.message || 'Registration submitted successfully.');
       setForm(initialForm);
     } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        err?.response?.data?.errors?.[0]?.msg ||
-        'Registration failed. Please check the form and try again.';
+      const message = !err?.response
+        ? `Registration server is currently unavailable. Please contact ${siteData?.config?.contactPhone || 'our team'} to register.`
+        : err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0]?.msg ||
+          'Registration failed. Please check the form and try again.';
       setSubmitMessage(message);
     } finally {
       setSubmitting(false);
@@ -100,7 +119,7 @@ function HomePage() {
     );
   }
 
-  if (error) {
+  if (error && !siteData) {
     return (
       <main className="page-loader">
         <p>{error}</p>
@@ -132,6 +151,16 @@ function HomePage() {
       </header>
 
       <main id="home">
+        {isFallbackMode ? (
+          <section className="alert-banner">
+            <div className="container">
+              <p>
+                Live server is temporarily unreachable. Showing offline content.
+              </p>
+            </div>
+          </section>
+        ) : null}
+
         <section className="hero-section">
           <div className="container hero-grid">
             <motion.div
